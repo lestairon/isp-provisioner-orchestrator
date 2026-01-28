@@ -1,0 +1,72 @@
+<div class="w-full max-w-3xl">
+  <%# Subscribe to real-time updates for this service order %>
+  <%= turbo_stream_from dom_id(@service_order, :provisioning) %>
+
+  <% if notice.present? %>
+    <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-4">
+      <%= notice %>
+    </div>
+  <% end %>
+
+  <% if alert.present? %>
+    <div class="bg-yellow-100 border border-yellow-400 text-yellow-700 px-4 py-3 rounded mb-4">
+      <%= alert %>
+    </div>
+  <% end %>
+
+  <div class="mb-4">
+    <%= link_to "← Back to Service Orders", service_orders_path, class: "text-blue-600 hover:underline" %>
+  </div>
+
+  <%# Status/Header Section %>
+  <%= render partial: "service_orders/status", locals: { service_order: @service_order } %>
+
+  <%# Provisioning Tasks Section %>
+  <%= render partial: "service_orders/tasks", locals: { service_order: @service_order } %>
+
+  <%# Failure Summary %>
+  <%= render partial: "service_orders/failure_summary", locals: { service_order: @service_order } %>
+
+  <%# Network Allocation Summary %>
+  <%= render partial: "service_orders/allocation", locals: { service_order: @service_order } %>
+
+  <%# Configuration Preview %>
+  <%= render partial: "service_orders/config_preview", locals: { service_order: @service_order } %>
+
+  <%# Provisioning Events Timeline %>
+  <%= render partial: "service_orders/events", locals: { service_order: @service_order } %>
+
+  <%# PaperTrail Audit Section %>
+  <div class="bg-white border border-gray-300 rounded-lg p-6">
+    <h2 class="text-xl font-bold mb-4">Audit (PaperTrail versions)</h2>
+
+    <% if @versions.any? %>
+      <table class="min-w-full border-collapse border border-gray-300">
+        <thead>
+          <tr class="bg-gray-100">
+            <th class="border border-gray-300 px-4 py-2 text-left">Version</th>
+            <th class="border border-gray-300 px-4 py-2 text-left">Event</th>
+            <th class="border border-gray-300 px-4 py-2 text-left">When</th>
+            <th class="border border-gray-300 px-4 py-2 text-left">Who</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @versions.each do |version| %>
+            <tr>
+              <td class="border border-gray-300 px-4 py-2">#<%= version.id %></td>
+              <td class="border border-gray-300 px-4 py-2">
+                <span class="px-2 py-1 rounded text-sm <%= version_event_badge_class(version.event) %>">
+                  <%= version.event.humanize %>
+                </span>
+              </td>
+              <td class="border border-gray-300 px-4 py-2"><%= version.created_at.strftime("%Y-%m-%d %H:%M:%S") %></td>
+              <td class="border border-gray-300 px-4 py-2"><%= version.whodunnit || "System" %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% else %>
+      <p class="text-gray-500">No audit history yet.</p>
+    <% end %>
+  </div>
+</div>

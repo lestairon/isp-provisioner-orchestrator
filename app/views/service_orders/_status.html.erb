@@ -1,0 +1,63 @@
+<%= turbo_frame_tag dom_id(service_order, :status) do %>
+  <div class="bg-white border border-gray-300 rounded-lg p-6 mb-6">
+    <h1 class="text-2xl font-bold mb-4">Service Order #<%= service_order.id %></h1>
+
+    <dl class="grid grid-cols-2 gap-4">
+      <dt class="font-semibold text-gray-600">State:</dt>
+      <dd>
+        <span class="px-2 py-1 rounded text-sm <%= state_badge_class(service_order.state) %>">
+          <%= service_order.state.humanize %>
+        </span>
+      </dd>
+
+      <dt class="font-semibold text-gray-600">Customer:</dt>
+      <dd>
+        <%= link_to service_order.customer.name, service_order.customer, data: { turbo_frame: "_top" }, class: "text-blue-600 hover:underline" %>
+      </dd>
+
+      <dt class="font-semibold text-gray-600">Device:</dt>
+      <dd>
+        <%= link_to service_order.device.serial, service_order.device, data: { turbo_frame: "_top" }, class: "text-blue-600 hover:underline" %>
+      </dd>
+
+      <dt class="font-semibold text-gray-600">Plan:</dt>
+      <dd><%= service_order.plan %></dd>
+
+      <dt class="font-semibold text-gray-600">Segment:</dt>
+      <dd><%= service_order.segment %></dd>
+
+      <dt class="font-semibold text-gray-600">Idempotency Key:</dt>
+      <dd class="font-mono text-sm"><%= service_order.idempotency_key %></dd>
+
+      <dt class="font-semibold text-gray-600">Created:</dt>
+      <dd><%= service_order.created_at.strftime("%Y-%m-%d %H:%M") %></dd>
+
+      <dt class="font-semibold text-gray-600">Updated:</dt>
+      <dd><%= service_order.updated_at.strftime("%Y-%m-%d %H:%M") %></dd>
+    </dl>
+
+    <div class="mt-6 flex gap-2">
+      <% if service_order.draft? %>
+        <%= button_to "Provision", provision_service_order_path(service_order),
+            method: :post,
+            class: "bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600",
+            data: { turbo_confirm: "Start provisioning this order?" } %>
+      <% end %>
+      <% if service_order.failed? %>
+        <%= button_to "Retry Provisioning", retry_provisioning_service_order_path(service_order),
+            method: :post,
+            class: "bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600",
+            data: { turbo_confirm: "Retry provisioning for this order?" } %>
+      <% end %>
+      <% if service_order.draft? || service_order.queued? || service_order.provisioning? %>
+        <%= button_to "Cancel Order", cancel_provisioning_service_order_path(service_order),
+            method: :post,
+            class: "bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600",
+            data: { turbo_confirm: "Cancel this order?" } %>
+      <% end %>
+      <%= link_to "Edit", edit_service_order_path(service_order), data: { turbo_frame: "_top" }, class: "bg-yellow-500 text-white px-4 py-2 rounded hover:bg-yellow-600" %>
+      <%= button_to "Delete", service_order, method: :delete, class: "bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600",
+          data: { turbo_confirm: "Are you sure?" } %>
+    </div>
+  </div>
+<% end %>

@@ -19,11 +19,27 @@
     <link rel="apple-touch-icon" href="/icon.png">
 
     <%# Includes all stylesheet files in app/assets/stylesheets %>
-    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
 
   <body>
+    <header class="w-full border-b border-gray-200 bg-white fixed top-0 left-0 z-10">
+      <div class="container mx-auto px-5 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-6">
+          <%= link_to "ISP Provisioner", root_path, class: "text-lg font-bold text-gray-900" %>
+          <nav class="flex gap-4 text-sm text-gray-600">
+            <%= link_to "Customers", customers_path, class: "hover:text-gray-900" %>
+            <%= link_to "Devices", devices_path, class: "hover:text-gray-900" %>
+            <%= link_to "Service Orders", service_orders_path, class: "hover:text-gray-900" %>
+            <%= link_to "Ops Dashboard", ops_dashboard_path, class: "hover:text-gray-900" %>
+          </nav>
+        </div>
+        <div class="text-xs text-gray-500">
+          Rails <%= Rails.version %> | Ruby <%= RUBY_VERSION %>
+        </div>
+      </div>
+    </header>
     <main class="container mx-auto mt-28 px-5 flex">
       <%= yield %>
     </main>

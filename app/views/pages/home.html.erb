@@ -1,0 +1,36 @@
+<div class="w-full">
+  <div class="text-center mb-8">
+    <h1 class="text-4xl font-bold text-gray-900 mb-4">
+      ISP Provisioner
+    </h1>
+  <p class="text-lg text-gray-600">
+    Provisioning console for customers, devices, and service orders.
+  </p>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto">
+    <div class="bg-white rounded-lg shadow-md p-6 border border-gray-200">
+      <h2 class="text-xl font-bold text-gray-800 mb-2">Customers</h2>
+      <p class="text-gray-600 mb-4">Manage customer accounts and contact information.</p>
+      <%= link_to "View Customers", customers_path, class: "bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 inline-block" %>
+    </div>
+
+    <div class="bg-white rounded-lg shadow-md p-6 border border-gray-200">
+      <h2 class="text-xl font-bold text-gray-800 mb-2">Devices</h2>
+      <p class="text-gray-600 mb-4">Track devices, their status, and customer assignments.</p>
+      <%= link_to "View Devices", devices_path, class: "bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 inline-block" %>
+    </div>
+
+    <div class="bg-white rounded-lg shadow-md p-6 border border-gray-200">
+      <h2 class="text-xl font-bold text-gray-800 mb-2">Service Orders</h2>
+      <p class="text-gray-600 mb-4">Create and manage service provisioning orders.</p>
+      <%= link_to "View Service Orders", service_orders_path, class: "bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 inline-block" %>
+    </div>
+  </div>
+
+  <div class="text-center mt-8">
+    <div class="mb-4">
+      <%= link_to "Operations Dashboard", ops_dashboard_path, class: "text-gray-600 hover:text-gray-900 underline" %>
+    </div>
+  </div>
+</div>

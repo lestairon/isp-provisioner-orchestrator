@@ -1,0 +1,8 @@
+<div class="bg-white border border-gray-300 rounded-lg p-6 mb-6">
+  <h2 class="text-xl font-bold mb-4">Generated Configuration</h2>
+  <% if service_order.config_text.present? %>
+    <pre class="bg-gray-50 border border-gray-200 rounded p-4 text-xs text-gray-700 overflow-x-auto"><%= service_order.config_text %></pre>
+  <% else %>
+    <p class="text-gray-500">Configuration has not been generated yet.</p>
+  <% end %>
+</div>

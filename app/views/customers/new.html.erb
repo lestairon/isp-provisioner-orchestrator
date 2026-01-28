@@ -1,0 +1,11 @@
+<div class="w-full max-w-lg">
+  <div class="mb-4">
+    <%= link_to "← Back to Customers", customers_path, class: "text-blue-600 hover:underline" %>
+  </div>
+
+  <h1 class="text-2xl font-bold mb-6">New Customer</h1>
+
+  <turbo-frame id="customer_form">
+    <%= render "form", customer: @customer %>
+  </turbo-frame>
+</div>

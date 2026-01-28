@@ -1,0 +1,27 @@
+<div class="bg-white border border-gray-300 rounded-lg p-6 mb-6">
+  <h2 class="text-xl font-bold mb-4">Network Allocation</h2>
+  <% if service_order.vlan_id.present? || service_order.pppoe_username.present? %>
+    <dl class="grid grid-cols-2 gap-4">
+      <dt class="font-semibold text-gray-600">VLAN ID:</dt>
+      <dd><%= service_order.vlan_id || "—" %></dd>
+
+      <dt class="font-semibold text-gray-600">PPPoE Username:</dt>
+      <dd class="font-mono text-sm"><%= service_order.pppoe_username || "—" %></dd>
+
+      <dt class="font-semibold text-gray-600">Segment:</dt>
+      <dd><%= service_order.segment %></dd>
+
+      <dt class="font-semibold text-gray-600">Plan:</dt>
+      <dd><%= service_order.plan %></dd>
+    </dl>
+
+    <% if service_order.network_profile.present? %>
+      <div class="mt-4">
+        <h3 class="text-sm font-semibold text-gray-600 mb-2">Network Profile</h3>
+        <pre class="bg-gray-50 border border-gray-200 rounded p-3 text-xs text-gray-700 overflow-x-auto"><%= JSON.pretty_generate(service_order.network_profile) %></pre>
+      </div>
+    <% end %>
+  <% else %>
+    <p class="text-gray-500">No network allocation data yet.</p>
+  <% end %>
+</div>

@@ -1,0 +1,23 @@
+<tr id="<%= dom_id(device) %>">
+  <td class="border border-gray-300 px-4 py-2"><%= device.serial %></td>
+  <td class="border border-gray-300 px-4 py-2"><%= device.model %></td>
+  <td class="border border-gray-300 px-4 py-2"><%= device.mac || "—" %></td>
+  <td class="border border-gray-300 px-4 py-2">
+    <span class="px-2 py-1 rounded text-sm <%= status_badge_class(device.status) %>">
+      <%= device.status.humanize %>
+    </span>
+  </td>
+  <td class="border border-gray-300 px-4 py-2">
+    <% if device.customer %>
+      <%= link_to device.customer.name, device.customer, data: { turbo_frame: "_top" }, class: "text-blue-600 hover:underline" %>
+    <% else %>
+      <span class="text-gray-400">Unassigned</span>
+    <% end %>
+  </td>
+  <td class="border border-gray-300 px-4 py-2">
+    <%= link_to "View", device, data: { turbo_frame: "_top" }, class: "text-blue-600 hover:underline mr-2" %>
+    <%= link_to "Edit", edit_device_path(device), data: { turbo_frame: "_top" }, class: "text-yellow-600 hover:underline mr-2" %>
+    <%= button_to "Delete", device, method: :delete, class: "text-red-600 hover:underline",
+        data: { turbo_confirm: "Are you sure?" } %>
+  </td>
+</tr>

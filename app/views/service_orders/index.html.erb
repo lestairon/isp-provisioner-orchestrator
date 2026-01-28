@@ -1,0 +1,64 @@
+<div class="w-full">
+  <div class="flex justify-between items-center mb-6">
+    <h1 class="text-2xl font-bold">Service Orders</h1>
+    <%= link_to "New Service Order", new_service_order_path, class: "bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700" %>
+  </div>
+
+  <div class="bg-white border border-gray-300 rounded-lg p-4 mb-6">
+    <%= form_with url: service_orders_path, method: :get, local: true, class: "flex flex-wrap gap-4 items-end" do |form| %>
+      <div>
+        <%= form.label :state, class: "block text-sm font-semibold text-gray-700 mb-1" %>
+        <%= form.select :state,
+            options_for_select([["All", ""]] + ServiceOrder.states.keys.map { |s| [s.humanize, s] }, params[:state]),
+            {}, class: "border border-gray-300 rounded px-3 py-2" %>
+      </div>
+      <div>
+        <%= form.label :segment, class: "block text-sm font-semibold text-gray-700 mb-1" %>
+        <%= form.select :segment,
+            options_for_select([["All", ""]] + ServiceOrder::SEGMENTS.map { |s| [s.humanize, s] }, params[:segment]),
+            {}, class: "border border-gray-300 rounded px-3 py-2" %>
+      </div>
+      <div>
+        <%= form.label :device_model, "Device Model", class: "block text-sm font-semibold text-gray-700 mb-1" %>
+        <%= form.select :device_model,
+            options_for_select([["All", ""]] + @device_models.map { |model| [model, model] }, params[:device_model]),
+            {}, class: "border border-gray-300 rounded px-3 py-2" %>
+      </div>
+      <div class="flex gap-2">
+        <%= form.submit "Filter", class: "bg-gray-800 text-white px-4 py-2 rounded hover:bg-gray-900" %>
+        <%= link_to "Reset", service_orders_path, class: "bg-gray-200 text-gray-800 px-4 py-2 rounded hover:bg-gray-300" %>
+      </div>
+    <% end %>
+  </div>
+
+  <% if notice.present? %>
+    <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-4">
+      <%= notice %>
+    </div>
+  <% end %>
+
+  <turbo-frame id="service_orders_list">
+    <table class="min-w-full border-collapse border border-gray-300">
+      <thead>
+        <tr class="bg-gray-100">
+          <th class="border border-gray-300 px-4 py-2 text-left">ID</th>
+          <th class="border border-gray-300 px-4 py-2 text-left">State</th>
+          <th class="border border-gray-300 px-4 py-2 text-left">Customer</th>
+          <th class="border border-gray-300 px-4 py-2 text-left">Device</th>
+          <th class="border border-gray-300 px-4 py-2 text-left">Plan</th>
+          <th class="border border-gray-300 px-4 py-2 text-left">Segment</th>
+          <th class="border border-gray-300 px-4 py-2 text-left">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @service_orders.each do |service_order| %>
+          <%= render partial: "service_orders/service_order_row", locals: { service_order: service_order } %>
+        <% end %>
+      </tbody>
+    </table>
+
+    <% if @service_orders.empty? %>
+      <p class="text-gray-500 mt-4">No service orders found.</p>
+    <% end %>
+  </turbo-frame>
+</div>

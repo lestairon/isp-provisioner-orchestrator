@@ -1,0 +1,50 @@
+<div class="w-full max-w-2xl">
+  <% if notice.present? %>
+    <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-4">
+      <%= notice %>
+    </div>
+  <% end %>
+
+  <div class="mb-4">
+    <%= link_to "← Back to Devices", devices_path, class: "text-blue-600 hover:underline" %>
+  </div>
+
+  <turbo-frame id="<%= dom_id(@device) %>">
+    <div class="bg-white border border-gray-300 rounded-lg p-6">
+      <h1 class="text-2xl font-bold mb-4"><%= @device.serial %></h1>
+
+      <dl class="grid grid-cols-2 gap-4">
+        <dt class="font-semibold text-gray-600">Model:</dt>
+        <dd><%= @device.model %></dd>
+
+        <dt class="font-semibold text-gray-600">MAC Address:</dt>
+        <dd><%= @device.mac || "—" %></dd>
+
+        <dt class="font-semibold text-gray-600">Status:</dt>
+        <dd>
+          <span class="px-2 py-1 rounded text-sm <%= status_badge_class(@device.status) %>">
+            <%= @device.status.humanize %>
+          </span>
+        </dd>
+
+        <dt class="font-semibold text-gray-600">Customer:</dt>
+        <dd>
+          <% if @device.customer %>
+            <%= link_to @device.customer.name, @device.customer, data: { turbo_frame: "_top" }, class: "text-blue-600 hover:underline" %>
+          <% else %>
+            <span class="text-gray-400">Unassigned</span>
+          <% end %>
+        </dd>
+
+        <dt class="font-semibold text-gray-600">Created:</dt>
+        <dd><%= @device.created_at.strftime("%Y-%m-%d %H:%M") %></dd>
+      </dl>
+
+      <div class="mt-6 flex gap-2">
+        <%= link_to "Edit", edit_device_path(@device), data: { turbo_frame: "_top" }, class: "bg-yellow-500 text-white px-4 py-2 rounded hover:bg-yellow-600" %>
+        <%= button_to "Delete", @device, method: :delete, class: "bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600",
+            data: { turbo_confirm: "Are you sure?" } %>
+      </div>
+    </div>
+  </turbo-frame>
+</div>

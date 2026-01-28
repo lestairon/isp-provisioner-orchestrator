@@ -1,0 +1,60 @@
+<%= form_with(model: service_order, data: { turbo_frame: "_top" }, class: "space-y-4") do |form| %>
+  <% if service_order.errors.any? %>
+    <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
+      <h2 class="font-bold"><%= pluralize(service_order.errors.count, "error") %> prohibited this service order from being saved:</h2>
+      <ul class="list-disc list-inside mt-2">
+        <% service_order.errors.each do |error| %>
+          <li><%= error.full_message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div>
+    <%= form.label :customer_id, "Customer", class: "block font-semibold text-gray-700 mb-1" %>
+    <%= form.collection_select :customer_id, Customer.order(:name), :id, :name,
+        { prompt: "Select a customer" },
+        class: "w-full border border-gray-300 rounded px-3 py-2", required: true %>
+  </div>
+
+  <div>
+    <%= form.label :device_id, "Device", class: "block font-semibold text-gray-700 mb-1" %>
+    <%= form.collection_select :device_id, Device.order(:serial), :id, :serial,
+        { prompt: "Select a device" },
+        class: "w-full border border-gray-300 rounded px-3 py-2", required: true %>
+  </div>
+
+  <div>
+    <%= form.label :plan, class: "block font-semibold text-gray-700 mb-1" %>
+    <%= form.select :plan, ServiceOrder::PLANS.map { |plan| [plan.humanize, plan] },
+        { prompt: "Select a plan" },
+        class: "w-full border border-gray-300 rounded px-3 py-2", required: true %>
+  </div>
+
+  <div>
+    <%= form.label :segment, class: "block font-semibold text-gray-700 mb-1" %>
+    <%= form.select :segment, ServiceOrder::SEGMENTS.map { |segment| [segment.humanize, segment] },
+        { prompt: "Select a segment" },
+        class: "w-full border border-gray-300 rounded px-3 py-2", required: true %>
+  </div>
+
+  <div>
+    <%= form.label :state, class: "block font-semibold text-gray-700 mb-1" %>
+    <% if service_order.persisted? %>
+      <div class="w-full border border-gray-300 rounded px-3 py-2 bg-gray-50 text-gray-600">
+        <%= service_order.state.humanize %>
+      </div>
+      <%= form.hidden_field :state %>
+    <% else %>
+      <div class="w-full border border-gray-300 rounded px-3 py-2 bg-gray-50 text-gray-600">
+        Draft
+      </div>
+      <%= form.hidden_field :state, value: "draft" %>
+    <% end %>
+  </div>
+
+  <div class="flex gap-2">
+    <%= form.submit class: "bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 cursor-pointer" %>
+    <%= link_to "Cancel", service_orders_path, class: "bg-gray-300 text-gray-700 px-4 py-2 rounded hover:bg-gray-400", data: { turbo_frame: "_top" } %>
+  </div>
+<% end %>

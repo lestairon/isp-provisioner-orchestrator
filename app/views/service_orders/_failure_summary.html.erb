@@ -1,0 +1,21 @@
+<div class="bg-white border border-gray-300 rounded-lg p-6 mb-6">
+  <h2 class="text-xl font-bold mb-4">Failure Summary</h2>
+  <% failed_tasks = service_order.provisioning_tasks.where(state: :failed) %>
+
+  <% if service_order.failed? || failed_tasks.any? %>
+    <div class="space-y-3">
+      <% failed_tasks.each do |task| %>
+        <div class="border border-red-200 bg-red-50 rounded p-3">
+          <div class="text-sm font-semibold text-red-700">
+            <%= task.kind.humanize %>
+          </div>
+          <div class="text-sm text-red-600">
+            <%= task.last_error.presence || "Unknown error" %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <p class="text-gray-500">No failures recorded.</p>
+  <% end %>
+</div>

@@ -1,0 +1,16 @@
+<%= turbo_frame_tag dom_id(service_order, :events) do %>
+  <div class="bg-white border border-gray-300 rounded-lg p-6 mb-6">
+    <h2 class="text-xl font-bold mb-4">Provisioning Events</h2>
+
+    <% events = service_order.provisioning_events.recent_first %>
+    <% if events.any? %>
+      <div id="<%= dom_id(service_order, :events_list) %>" class="space-y-3">
+        <% events.each do |event| %>
+          <%= render partial: "service_orders/event", locals: { event: event } %>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="text-gray-500">No provisioning events yet.</p>
+    <% end %>
+  </div>
+<% end %>

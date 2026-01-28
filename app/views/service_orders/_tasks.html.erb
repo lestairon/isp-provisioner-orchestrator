@@ -1,0 +1,55 @@
+<%= turbo_frame_tag dom_id(service_order, :tasks) do %>
+  <div class="bg-white border border-gray-300 rounded-lg p-6 mb-6">
+    <h2 class="text-xl font-bold mb-4">Provisioning Tasks</h2>
+
+    <% tasks = service_order.provisioning_tasks.ordered %>
+    <% if tasks.any? %>
+      <table class="min-w-full border-collapse border border-gray-300">
+        <thead>
+          <tr class="bg-gray-100">
+            <th class="border border-gray-300 px-4 py-2 text-left">#</th>
+            <th class="border border-gray-300 px-4 py-2 text-left">Task</th>
+            <th class="border border-gray-300 px-4 py-2 text-left">State</th>
+            <th class="border border-gray-300 px-4 py-2 text-left">Attempts</th>
+            <th class="border border-gray-300 px-4 py-2 text-left">Duration</th>
+            <th class="border border-gray-300 px-4 py-2 text-left">Result</th>
+            <th class="border border-gray-300 px-4 py-2 text-left">Last Error</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% tasks.each_with_index do |task, index| %>
+            <tr>
+              <td class="border border-gray-300 px-4 py-2"><%= index + 1 %></td>
+              <td class="border border-gray-300 px-4 py-2"><%= task.kind.humanize %></td>
+              <td class="border border-gray-300 px-4 py-2">
+                <span class="px-2 py-1 rounded text-sm <%= task_state_badge_class(task.state) %>">
+                  <%= task.state.humanize %>
+                </span>
+              </td>
+              <td class="border border-gray-300 px-4 py-2"><%= task.attempt_count %></td>
+              <td class="border border-gray-300 px-4 py-2 text-sm text-gray-600">
+                <% if task.duration_ms.present? %>
+                  <%= (task.duration_ms.to_f / 1000).round(2) %>s
+                <% else %>
+                  —
+                <% end %>
+              </td>
+              <td class="border border-gray-300 px-4 py-2 text-sm text-gray-600">
+                <% if task.result_data.present? %>
+                  <%= truncate(task.result_data.to_json, length: 80) %>
+                <% else %>
+                  —
+                <% end %>
+              </td>
+              <td class="border border-gray-300 px-4 py-2 text-sm text-red-600">
+                <%= truncate(task.last_error, length: 50) if task.last_error.present? %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% else %>
+      <p class="text-gray-500">No provisioning tasks yet. Click "Provision" to start.</p>
+    <% end %>
+  </div>
+<% end %>

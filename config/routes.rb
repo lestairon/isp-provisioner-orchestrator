@@ -12,6 +12,17 @@ Rails.application.routes.draw do
   # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
   # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
 
-  # Defines the root path route ("/")
-  # root "posts#index"
+  # Resources
+  resources :customers
+  resources :devices
+  resources :service_orders do
+    member do
+      post :provision
+      post :retry_provisioning
+      post :cancel_provisioning
+    end
+  end
+
+  # Root route
+  root "pages#home"
 end
