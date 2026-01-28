@@ -1,0 +1,258 @@
+<% content_for(:title) { "Operations Dashboard" } %>
+
+<div class="w-full max-w-7xl mx-auto">
+  <!-- Header -->
+  <div class="mb-8">
+    <h1 class="text-3xl font-bold text-gray-900 mb-2">Operations Dashboard</h1>
+    <p class="text-gray-600">Operational health and provisioning analytics</p>
+  </div>
+
+  <!-- Stats Overview -->
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+    <div class="bg-white rounded-lg shadow p-4 border border-gray-200">
+      <p class="text-sm text-gray-500">Total Orders</p>
+      <p class="text-2xl font-bold text-gray-900"><%= @stats[:total_orders] %></p>
+    </div>
+    <div class="bg-white rounded-lg shadow p-4 border border-gray-200">
+      <p class="text-sm text-gray-500">Provisioning</p>
+      <p class="text-2xl font-bold text-yellow-600"><%= @stats[:provisioning_orders] %></p>
+    </div>
+    <div class="bg-white rounded-lg shadow p-4 border border-gray-200">
+      <p class="text-sm text-gray-500">Failed</p>
+      <p class="text-2xl font-bold text-red-600"><%= @stats[:failed_orders] %></p>
+    </div>
+    <div class="bg-white rounded-lg shadow p-4 border border-gray-200">
+      <p class="text-sm text-gray-500">Active</p>
+      <p class="text-2xl font-bold text-green-600"><%= @stats[:active_orders] %></p>
+    </div>
+  </div>
+
+  <!-- Section 1: Stuck Orders -->
+  <div class="bg-white rounded-lg shadow-md border border-gray-200 mb-8">
+    <div class="px-6 py-4 border-b border-gray-200 bg-gray-50">
+      <div class="flex justify-between items-center">
+        <div>
+          <h2 class="text-xl font-bold text-gray-800">Stuck Orders</h2>
+          <p class="text-sm text-gray-500">
+            Orders in provisioning with no task update in the last <%= @stuck_threshold_minutes %> minutes
+          </p>
+        </div>
+        <span class="bg-<%= @stuck_orders.any? ? 'red' : 'green' %>-100 text-<%= @stuck_orders.any? ? 'red' : 'green' %>-800 px-3 py-1 rounded-full text-sm font-medium">
+          <%= @stuck_orders.size %> stuck
+        </span>
+      </div>
+    </div>
+    <div class="p-6">
+      <% if @stuck_orders.any? %>
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-gray-200">
+            <thead>
+              <tr>
+                <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Order ID</th>
+                <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Customer</th>
+                <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Device</th>
+                <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Segment</th>
+                <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Last Update</th>
+                <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Task State</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200">
+              <% @stuck_orders.each do |order| %>
+                <tr class="hover:bg-gray-50">
+                  <td class="px-4 py-3 whitespace-nowrap">
+                    <%= link_to "##{order[:order_id]}", service_order_path(order[:order_id]), class: "text-blue-600 hover:text-blue-800 font-medium" %>
+                  </td>
+                  <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-900"><%= order[:customer_name] %></td>
+                  <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-600">
+                    <%= order[:device_serial] %>
+                    <span class="text-xs text-gray-400">(<%= order[:device_model] %>)</span>
+                  </td>
+                  <td class="px-4 py-3 whitespace-nowrap">
+                    <span class="px-2 py-1 text-xs font-medium rounded bg-gray-100 text-gray-800"><%= order[:segment] %></span>
+                  </td>
+                  <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-500">
+                    <%= time_ago_in_words(order[:last_task_update]) %> ago
+                  </td>
+                  <td class="px-4 py-3 whitespace-nowrap">
+                    <% state_color = case order[:current_task_state]
+                       when 'running' then 'yellow'
+                       when 'retrying' then 'orange'
+                       when 'pending' then 'blue'
+                       when 'failed' then 'red'
+                       else 'gray'
+                       end %>
+                    <span class="px-2 py-1 text-xs font-medium rounded bg-<%= state_color %>-100 text-<%= state_color %>-800">
+                      <%= order[:current_task_state] %>
+                    </span>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      <% else %>
+        <p class="text-gray-500 text-center py-4">No stuck orders in the selected window.</p>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Section 2: Failure Rate by Device Model and Segment -->
+  <div class="bg-white rounded-lg shadow-md border border-gray-200 mb-8">
+    <div class="px-6 py-4 border-b border-gray-200 bg-gray-50">
+      <div class="flex justify-between items-center">
+        <div>
+          <h2 class="text-xl font-bold text-gray-800">Failure Rate by Device Model & Segment</h2>
+          <p class="text-sm text-gray-500">
+            Task failure analysis for the last <%= @failure_hours %> hours
+          </p>
+        </div>
+        <span class="bg-gray-100 text-gray-800 px-3 py-1 rounded-full text-sm font-medium">
+          Overall: <%= @failure_summary[:overall_failure_rate] %>% failure rate
+        </span>
+      </div>
+    </div>
+    <div class="p-6">
+      <% if @failure_rates.any? %>
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-gray-200">
+            <thead>
+              <tr>
+                <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Device Model</th>
+                <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Segment</th>
+                <th class="px-4 py-2 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Total Tasks</th>
+                <th class="px-4 py-2 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Failed</th>
+                <th class="px-4 py-2 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Succeeded</th>
+                <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Failure Rate</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200">
+              <% @failure_rates.each do |rate| %>
+                <tr class="hover:bg-gray-50">
+                  <td class="px-4 py-3 whitespace-nowrap text-sm font-medium text-gray-900"><%= rate[:device_model] %></td>
+                  <td class="px-4 py-3 whitespace-nowrap">
+                    <span class="px-2 py-1 text-xs font-medium rounded bg-gray-100 text-gray-800"><%= rate[:segment] %></span>
+                  </td>
+                  <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-600 text-right"><%= rate[:total_count] %></td>
+                  <td class="px-4 py-3 whitespace-nowrap text-sm text-red-600 text-right font-medium"><%= rate[:failed_count] %></td>
+                  <td class="px-4 py-3 whitespace-nowrap text-sm text-green-600 text-right font-medium"><%= rate[:success_count] %></td>
+                  <td class="px-4 py-3 whitespace-nowrap">
+                    <div class="flex items-center">
+                      <div class="w-24 bg-gray-200 rounded-full h-2 mr-2">
+                        <div class="bg-red-500 h-2 rounded-full" style="width: <%= [rate[:failure_rate], 100].min %>%"></div>
+                      </div>
+                      <span class="text-sm font-medium <%= rate[:failure_rate] > 10 ? 'text-red-600' : 'text-gray-600' %>">
+                        <%= rate[:failure_rate] %>%
+                      </span>
+                    </div>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      <% else %>
+        <p class="text-gray-500 text-center py-4">No task data available for the selected period.</p>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Section 3: Duration Metrics -->
+  <div class="bg-white rounded-lg shadow-md border border-gray-200 mb-8">
+    <div class="px-6 py-4 border-b border-gray-200 bg-gray-50">
+      <div class="flex justify-between items-center">
+        <div>
+          <h2 class="text-xl font-bold text-gray-800">Provisioning Duration Metrics</h2>
+          <p class="text-sm text-gray-500">
+            Average task durations and overall order completion time
+          </p>
+        </div>
+        <span class="bg-gray-100 text-gray-800 px-3 py-1 rounded-full text-sm font-medium">
+          Avg order duration: <%= (@order_duration_summary[:average_duration_ms].to_f / 1000).round(2) %>s
+        </span>
+      </div>
+    </div>
+    <div class="p-6">
+      <div class="mb-6 text-sm text-gray-600">
+        Orders with timing data: <%= @order_duration_summary[:total_orders] %>
+      </div>
+      <% if @task_duration_stats.any? %>
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-gray-200">
+            <thead>
+              <tr>
+                <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Task</th>
+                <th class="px-4 py-2 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Avg Duration (s)</th>
+                <th class="px-4 py-2 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Samples</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200">
+              <% @task_duration_stats.each do |stat| %>
+                <tr class="hover:bg-gray-50">
+                  <td class="px-4 py-3 whitespace-nowrap text-sm font-medium text-gray-900"><%= stat[:kind].humanize %></td>
+                  <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-600 text-right">
+                    <%= (stat[:avg_duration_ms].to_f / 1000).round(2) %>
+                  </td>
+                  <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-600 text-right"><%= stat[:sample_count] %></td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      <% else %>
+        <p class="text-gray-500 text-center py-4">No task duration data available yet.</p>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Section 4: Top Error Messages -->
+  <div class="bg-white rounded-lg shadow-md border border-gray-200 mb-8">
+    <div class="px-6 py-4 border-b border-gray-200 bg-gray-50">
+      <div class="flex justify-between items-center">
+        <div>
+          <h2 class="text-xl font-bold text-gray-800">Top Error Messages</h2>
+          <p class="text-sm text-gray-500">
+            Most common errors in the last <%= @error_days %> days
+          </p>
+        </div>
+        <span class="bg-gray-100 text-gray-800 px-3 py-1 rounded-full text-sm font-medium">
+          <%= @total_unique_errors %> unique errors
+        </span>
+      </div>
+    </div>
+    <div class="p-6">
+      <% if @top_errors.any? %>
+        <div class="space-y-4">
+          <% @top_errors.each_with_index do |error, index| %>
+            <div class="border border-gray-200 rounded-lg p-4 hover:bg-gray-50">
+              <div class="flex justify-between items-start mb-2">
+                <div class="flex items-center">
+                  <span class="bg-red-100 text-red-800 px-2 py-1 rounded text-xs font-bold mr-3">#<%= index + 1 %></span>
+                  <span class="text-lg font-bold text-gray-900"><%= error[:occurrence_count] %> occurrences</span>
+                </div>
+                <span class="text-xs text-gray-500">Last seen: <%= time_ago_in_words(error[:last_seen_at]) %> ago</span>
+              </div>
+              <p class="text-sm text-gray-700 font-mono bg-gray-100 p-2 rounded mb-2" title="<%= error[:full_error] %>">
+                <%= error[:error_message] %>
+              </p>
+              <div class="flex flex-wrap gap-1">
+                <% error[:sample_kinds].each do |kind| %>
+                  <span class="px-2 py-0.5 text-xs bg-blue-100 text-blue-800 rounded"><%= kind %></span>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      <% else %>
+        <p class="text-gray-500 text-center py-4">No errors recorded in the selected period.</p>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="text-center text-sm text-gray-500 mb-8">
+    <p>Dashboard generated at <%= Time.current.strftime("%Y-%m-%d %H:%M:%S %Z") %></p>
+    <p class="mt-1">
+      <%= link_to "Back to Home", root_path, class: "text-blue-600 hover:text-blue-800" %>
+    </p>
+  </div>
+</div>
